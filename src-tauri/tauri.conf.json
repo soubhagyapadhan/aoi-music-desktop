@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "identifier": "com.aoi.music",
   "build": {
+    "devUrl": "http://127.0.0.1:5173",
+    "beforeDevCommand": "npm run dev --prefix ..",
     "beforeBuildCommand": "npm run build --prefix ..",
     "frontendDist": "../web/dist"
   },

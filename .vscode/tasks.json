@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run Aoi Music (Tauri)",
+      "type": "process",
+      "command": "cargo",
+      "args": ["tauri", "dev"],
+      "options": {
+        "cwd": "${workspaceFolder}\\src-tauri"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

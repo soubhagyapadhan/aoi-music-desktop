@@ -2,6 +2,17 @@
 
 Aoi Music is a local-first music player packaged as a Windows desktop application with Tauri 2. The existing HTML/CSS/JavaScript app is kept in `web/` and bundled into the desktop window.
 
+## Run from VS Code
+
+Requirements are the same as the local Windows build below. From the repository root, install the frontend dependencies and Tauri CLI once:
+
+```powershell
+npm ci
+cargo install tauri-cli --version "^2" --locked
+```
+
+In VS Code, choose **Terminal → Run Task → Run Aoi Music (Tauri)**. This starts the Vite development server and opens the desktop app. Stop it with **Terminal → Terminate Task**. To run only the web version in a browser, use `npm run dev` from the repository root.
+
 ## Build a Windows installer locally
 
 Requirements:
