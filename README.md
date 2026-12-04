@@ -1,0 +1,43 @@
+# Aoi Music Desktop — Windows installer project
+
+Aoi Music is a local-first music player packaged as a Windows desktop application with Tauri 2. The existing HTML/CSS/JavaScript app is kept in `web/` and bundled into the desktop window.
+
+## Build a Windows installer locally
+
+Requirements:
+- Windows 10/11
+- Rust stable (https://www.rust-lang.org/tools/install)
+- Microsoft C++ Build Tools / Visual Studio Build Tools with the Desktop development with C++ workload
+- WebView2 Runtime (normally already present on Windows 11)
+
+Then open PowerShell in `src-tauri` and run:
+
+```powershell
+cargo install tauri-cli --version "^2" --locked
+cargo tauri build --bundles nsis
+```
+
+The installer will be created under:
+
+`src-tauri/target/release/bundle/nsis/`
+
+## Build without installing the toolchain on your PC (GitHub Actions)
+
+1. Create a GitHub repository and upload the contents of this folder.
+2. Open the repository's **Actions** tab.
+3. Select **Build Aoi Music Windows Installer**.
+4. Click **Run workflow**.
+5. When the run completes, open it and download the `Aoi-Music-Windows-Installer` artifact.
+6. Extract the artifact ZIP; it contains `Aoi Music_1.0.0_x64-setup.exe` (the exact filename may vary slightly by Tauri version).
+
+GitHub Actions performs the Windows build in the cloud, so Rust and Visual Studio build tools do not need to be downloaded to your PC. Uploading the source and downloading the finished installer still require internet data. GitHub account and repository required.
+
+## Notes
+- This folder is build-ready source, **not a compiled installer**.
+- A Windows `.exe` must be built on Windows (or a configured Windows CI runner). This environment cannot produce or test a Windows installer.
+- On first build, GitHub Actions downloads Rust crates and Tauri dependencies. Later builds can benefit from caches if configured.
+- Imported music is stored in the app's local browser storage (WebView2 profile). Keep original audio files backed up.
+- Audio format support depends on Windows codecs and WebView2.
+
+## License
+GNU General Public License v3.0. See `LICENSE`.

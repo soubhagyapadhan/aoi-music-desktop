@@ -1,0 +1,12 @@
+[package]
+name = "aoi-music"
+version = "1.0.0"
+description = "Aoi Music — Simple, fast, local music player"
+authors = ["Aoi Music Contributors"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
