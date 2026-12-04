@@ -6,13 +6,15 @@ Aoi Music is a local-first music player packaged as a Windows desktop applicatio
 
 Requirements:
 - Windows 10/11
+- Node.js 22 or later (for the bundled audio decoder)
 - Rust stable (https://www.rust-lang.org/tools/install)
 - Microsoft C++ Build Tools / Visual Studio Build Tools with the Desktop development with C++ workload
 - WebView2 Runtime (normally already present on Windows 11)
 
-Then open PowerShell in `src-tauri` and run:
+Install the frontend dependencies from the repository root, then open PowerShell in `src-tauri` and build:
 
 ```powershell
+npm ci
 cargo install tauri-cli --version "^2" --locked
 cargo tauri build --bundles nsis
 ```
@@ -37,7 +39,8 @@ GitHub Actions performs the Windows build in the cloud, so Rust and Visual Studi
 - A Windows `.exe` must be built on Windows (or a configured Windows CI runner). This environment cannot produce or test a Windows installer.
 - On first build, GitHub Actions downloads Rust crates and Tauri dependencies. Later builds can benefit from caches if configured.
 - Imported music is stored in the app's local browser storage (WebView2 profile). Keep original audio files backed up.
-- Audio format support depends on Windows codecs and WebView2.
+- Embedded track tags and album art are displayed when available; tracks without cover art get a generated thumbnail.
+- FFmpeg.wasm is bundled locally with the app and converts formats WebView2 cannot play into MP3 for playback. The first conversion can take longer and uses extra storage; support depends on the codecs included in the FFmpeg build. The bundled `@ffmpeg/core` 0.12.10 is licensed under GPL-2.0-or-later; its source is available at https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.10.
 
 ## License
 GNU General Public License v3.0. See `LICENSE`.

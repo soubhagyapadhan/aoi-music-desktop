@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "identifier": "com.aoi.music",
   "build": {
-    "frontendDist": "../web"
+    "beforeBuildCommand": "npm run build --prefix ..",
+    "frontendDist": "../web/dist"
   },
   "app": {
     "windows": [
