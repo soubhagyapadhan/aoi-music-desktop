@@ -38,18 +38,97 @@
   const currentTrack = () => tracks.find(t => t.id === currentId);
   const trackName = (file) => file.name.replace(/\.[^.]+$/, '');
   const parseTrack = (file) => ({ id: makeId(), title: trackName(file), artist: 'Unknown artist', album: 'Local files', name: file.name, type: file.type, size: file.size, addedAt: Date.now(), plays: 0, lastPlayed: 0, favorite: false, blob: file });
+  const fingerprint = async (blob) => {
+    const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+    return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  };
+  async function fingerprintTrack(track) {
+    if (!track.fingerprint) {
+      track.fingerprint = await fingerprint(track.blob);
+      await put('tracks', track);
+    }
+    return track.fingerprint;
+  }
+  async function mergeDuplicateTracks(matches) {
+    const keep = matches.find(track => track.id === currentId) || matches[0];
+    const duplicates = matches.filter(track => track.id !== keep.id);
+    if (!duplicates.length) return;
+    const duplicateIds = new Set(duplicates.map(track => track.id));
+    for (const playlist of playlists) {
+      const trackIds = [...new Set(playlist.trackIds.map(id => duplicateIds.has(id) ? keep.id : id))];
+      if (trackIds.length !== playlist.trackIds.length || trackIds.some((id, i) => id !== playlist.trackIds[i])) {
+        playlist.trackIds = trackIds;
+        await put('playlists', playlist);
+      }
+    }
+    for (const track of duplicates) {
+      await del('tracks', track.id);
+      const url = objectUrls.get(track.id);
+      if (url) URL.revokeObjectURL(url);
+      objectUrls.delete(track.id);
+    }
+    tracks = tracks.filter(track => !duplicateIds.has(track.id));
+    queue = [...new Set(queue.map(id => duplicateIds.has(id) ? keep.id : id))];
+    if (duplicateIds.has(currentId)) currentId = keep.id;
+  }
+  async function removeExistingDuplicates() {
+    const groups = new Map();
+    for (const track of tracks) {
+      const key = `${track.size}\0${track.name.toLowerCase()}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(track);
+    }
+    for (const group of groups.values()) {
+      if (group.length < 2) continue;
+      const byFingerprint = new Map();
+      for (const track of group) {
+        const hash = await fingerprintTrack(track);
+        if (!byFingerprint.has(hash)) byFingerprint.set(hash, []);
+        byFingerprint.get(hash).push(track);
+      }
+      for (const matches of byFingerprint.values()) await mergeDuplicateTracks(matches);
+    }
+  }
 
   async function addFiles(files) {
     const accepted = [...files].filter(f => f.type.startsWith('audio/') || /\.(mp3|flac|wav|aac|m4a|ogg|opus)$/i.test(f.name));
     if (!accepted.length) return notify('No supported audio files selected.');
     let added = 0;
+    let skipped = 0;
+    let failed = false;
     for (const file of accepted) {
-      const track = parseTrack(file);
-      try { await put('tracks', track); tracks.push(track); added++; }
-      catch (err) { console.error(err); notify('Storage is full or this file could not be saved.'); break; }
+      try {
+        const hash = await fingerprint(file);
+        const sameContent = [];
+        for (const track of tracks) {
+          if (track.size === file.size && await fingerprintTrack(track) === hash) sameContent.push(track);
+        }
+        if (sameContent.length) {
+          await mergeDuplicateTracks(sameContent);
+          skipped++;
+          continue;
+        }
+        const track = { ...parseTrack(file), fingerprint: hash };
+        await put('tracks', track);
+        tracks.push(track);
+        added++;
+      } catch (err) {
+        console.error(err);
+        failed = true;
+        break;
+      }
     }
     refresh();
-    notify(`${added} ${added === 1 ? 'song' : 'songs'} added to your library.`);
+    const addedMessage = `${added} ${added === 1 ? 'song' : 'songs'} added`;
+    const skippedMessage = `${skipped} duplicate ${skipped === 1 ? 'song' : 'songs'} skipped`;
+    if (failed) {
+      const results = [];
+      if (added) results.push(addedMessage);
+      if (skipped) results.push(skippedMessage);
+      results.push('Some files could not be checked or saved');
+      return notify(`${results.join('; ')}.`);
+    }
+    notify(skipped ? `${added ? `${addedMessage}; ` : ''}${skippedMessage}.` : `${addedMessage} to your library.`);
   }
 
   function setView(next, playlistId = null) {
@@ -98,7 +177,7 @@
 
   async function playTrack(id, list = null) {
     const t = tracks.find(x => x.id === id); if (!t) return;
-    if (list) queue = [...list]; else if (!queue.includes(id)) queue = tracks.map(x => x.id);
+    if (list) queue = [...new Set(list)]; else if (!queue.includes(id)) queue = tracks.map(x => x.id);
     currentId = id; audio.src = urlFor(t);
     try { await audio.play(); } catch (e) { notify('Playback could not start. Try another audio format.'); }
     t.lastPlayed = Date.now(); t.plays = (t.plays || 0) + 1; await put('tracks', t);
@@ -152,8 +231,16 @@
   $('library-add').onclick = () => $('file-input').click();
 
   async function init() {
-    try { db = await openDB(); tracks = await getAll('tracks'); playlists = await getAll('playlists'); }
+    try {
+      db = await openDB();
+      tracks = await getAll('tracks');
+      playlists = await getAll('playlists');
+    }
     catch (e) { console.error(e); notify('Local storage is unavailable in this browser.'); }
+    if (db) {
+      try { await removeExistingDuplicates(); }
+      catch (e) { console.error(e); notify('Some saved tracks could not be checked for duplicates.'); }
+    }
     refresh();
     if ('storage' in navigator && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   }
