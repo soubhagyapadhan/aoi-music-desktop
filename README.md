@@ -1,6 +1,15 @@
 # Aoi Music Desktop — Windows installer project
 
-Aoi Music is a local-first music player packaged as a Windows desktop application with Tauri 2. The existing HTML/CSS/JavaScript app is kept in `web/` and bundled into the desktop window.
+Aoi Music is a local-first music player packaged as a Windows desktop application with Tauri 2.
+
+## Project layout
+
+- `frontend/` - Vite web application
+- `frontend/src/` - application JavaScript and styles
+- `frontend/public/` - assets copied directly into builds, including FFmpeg.wasm
+- `src-tauri/` - Rust desktop-shell and Tauri configuration
+- `.github/workflows/` - Windows installer build automation
+- `.vscode/tasks.json` - VS Code development tasks
 
 ## Run from VS Code
 

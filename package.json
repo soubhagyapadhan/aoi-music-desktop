@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/copy-ffmpeg-core.mjs --dev && vite --host 127.0.0.1",
-    "build": "vite build && node scripts/copy-ffmpeg-core.mjs"
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build"
   },
   "dependencies": {
     "@ffmpeg/core": "0.12.10",

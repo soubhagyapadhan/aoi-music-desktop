@@ -466,7 +466,14 @@ import { parseBlob } from 'music-metadata';
   audio.addEventListener('pause', syncPlayControls);
   audio.addEventListener('ended', () => { if (repeat) { audio.currentTime = 0; audio.play(); } else if (queue.length > 1) nextTrack(); else $('play').innerHTML = '<svg class="icon"><use href="#icon-play"/></svg>'; });
   $('queue-toggle').onclick = () => $('queue-panel').classList.toggle('open'); $('queue-close').onclick = () => $('queue-panel').classList.remove('open');
-  $('menu-toggle').onclick = () => $('sidebar').classList.toggle('open');
+  const sidebar = $('sidebar');
+  const menuToggle = $('menu-toggle');
+  menuToggle.onclick = () => sidebar.classList.toggle('open');
+  document.addEventListener('click', event => {
+    if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+      sidebar.classList.remove('open');
+    }
+  });
   $('go-back').onclick = () => history.back(); $('go-forward').onclick = () => history.forward();
   $('playlist-add').onclick = addCurrentToPlaylist;
   $('library-add').onclick = () => $('file-input').click();

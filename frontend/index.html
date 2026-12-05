@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="description" content="Aoi Music — a simple, fast, local music player." />
   <title>Aoi Music</title>
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="responsive.css" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
 </head>
 <body>
   <svg class="icon-defs" aria-hidden="true">
@@ -131,6 +131,6 @@
   <div class="modal-backdrop" id="modal" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close" aria-label="Close"><svg class="icon"><use href="#icon-close"/></svg></button><p class="eyebrow">AOI MUSIC</p><h2 id="modal-title">Create playlist</h2><p class="muted">Give your new playlist a name.</p><input id="playlist-name" maxlength="32" placeholder="e.g. Late night vibes" /><div class="modal-actions"><button class="outline-button" id="modal-cancel">Cancel</button><button class="upload-button" id="modal-create">Create playlist</button></div></div></div>
   <aside class="queue-panel" id="queue-panel" aria-label="Play queue"><div class="queue-header"><div><p class="eyebrow">UP NEXT</p><h2>Play queue</h2></div><button class="icon-button" id="queue-close" aria-label="Close queue"><svg class="icon"><use href="#icon-close"/></svg></button></div><div id="queue-list"></div></aside>
   <audio id="audio" preload="metadata"></audio>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
