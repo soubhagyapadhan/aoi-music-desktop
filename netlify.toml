@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build"
+  # Vite's root is `frontend/`, so its `outDir: 'dist'` resolves to `frontend/dist`
+  # (the same folder the Tauri desktop build reads from).
+  publish = "frontend/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
